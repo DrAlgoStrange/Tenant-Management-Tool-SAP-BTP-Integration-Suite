@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAP CPI iFlow Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2C2C2C 0%, #1C2D5A 100%);
+            min-height: 100vh;
+            color: #F8F5F0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #D4AF37;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #DDE6F0;
+        }
+
+        .main-form {
+            background: rgba(75, 85, 104, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #D4AF37;
+            font-size: 1.1rem;
+        }
+
+        .dropdown {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #4A5568;
+            border-radius: 10px;
+            background: rgba(44, 44, 44, 0.8);
+            color: #F8F5F0;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .dropdown:focus {
+            outline: none;
+            border-color: #D4AF37;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        .dropdown:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #2E7D68 0%, #D4AF37 100%);
+            color: #F8F5F0;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .btn:disabled {
+            background: #4A5568;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .results-container {
+            display: none;
+            background: rgba(75, 85, 104, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            margin-top: 30px;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background: rgba(44, 44, 44, 0.6);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(75, 85, 104, 0.5);
+        }
+
+        .results-table th {
+            background: rgba(28, 45, 90, 0.8);
+            color: #D4AF37;
+            font-weight: 600;
+        }
+
+        .results-table tr:hover {
+            background: rgba(75, 85, 104, 0.3);
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-started {
+            background: #2E7D68;
+            color: #F8F5F0;
+        }
+
+        .status-stopped {
+            background: #6A1B2D;
+            color: #F8F5F0;
+        }
+
+        .checkbox {
+            transform: scale(1.2);
+            accent-color: #D4AF37;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #4A5568 0%, #6A1B2D 100%);
+            margin-right: 10px;
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(44, 44, 44, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: #F8F5F0;
+        }
+
+        .spinner {
+            border: 4px solid rgba(212, 175, 55, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #D4AF37;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(44, 44, 44, 0.9);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #2C2C2C 0%, #1C2D5A 100%);
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 80%;
+            max-width: 600px;
+            border: 2px solid #D4AF37;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .modal-header {
+            color: #D4AF37;
+            margin-bottom: 20px;
+        }
+
+        .success-list, .error-list {
+            margin-bottom: 15px;
+        }
+
+        .success-list h4 {
+            color: #2E7D68;
+            margin-bottom: 10px;
+        }
+
+        .error-list h4 {
+            color: #6A1B2D;
+            margin-bottom: 10px;
+        }
+
+        .success-list ul, .error-list ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+
+        .success-list li::before {
+            content: "✓ ";
+            color: #2E7D68;
+            font-weight: bold;
+        }
+
+        .error-list li::before {
+            content: "✗ ";
+            color: #6A1B2D;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .main-form {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .results-table {
+                font-size: 0.9rem;
+            }
+            
+            .results-table th,
+            .results-table td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>SAP CPI iFlow Management</h1>
+            <p>Professional Integration Flow Management System</p>
+        </div>
+
+        <div class="main-form" id="mainForm">
+            <div class="form-group">
+                <label for="sector">Sector:</label>
+                <select class="dropdown" id="sector">
+                    <option value="">Select Sector</option>
+                    <option value="pharma">Pharma</option>
+                    <option value="med-device">Med Device</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="environment">Environment:</label>
+                <select class="dropdown" id="environment">
+                    <option value="">Select Environment</option>
+                    <option value="dev">Dev</option>
+                    <option value="pqa" disabled>PQA</option>
+                    <option value="qa" disabled>QA</option>
+                    <option value="prod" disabled>Prod</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="action">Action:</label>
+                <select class="dropdown" id="action">
+                    <option value="">Select Action</option>
+                    <option value="tenant view">Tenant View</option>
+                    <option value="start">Start</option>
+                    <option value="stop">Stop</option>
+                </select>
+            </div>
+
+            <button class="btn" id="proceedBtn" onclick="proceedWithAction()" disabled>Proceed</button>
+        </div>
+
+        <div class="results-container" id="resultsContainer">
+            <div id="resultsHeader">
+                <h2 id="resultsTitle"></h2>
+            </div>
+            
+            <table class="results-table" id="resultsTable">
+                <thead>
+                    <tr id="tableHeaders">
+                        <!-- Headers will be populated by JavaScript -->
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Data will be populated by JavaScript -->
+                </tbody>
+            </table>
+
+            <div id="actionButtons">
+                <button class="btn back-btn" onclick="goBack()">Back</button>
+                <button class="btn" id="executeBtn" onclick="executeAction()" style="display: none;">Execute Selected</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h3>Processing your request...</h3>
+            <p>Please wait while we communicate with SAP CPI</p>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div id="resultsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Operation Results</h2>
+            </div>
+            <div id="modalBody">
+                <!-- Results will be populated by JavaScript -->
+            </div>
+            <button class="btn" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        let currentAction = '';
+        let currentIflows = [];
+
+        // Enable/disable proceed button based on form completion
+        function checkFormCompletion() {
+            const sector = document.getElementById('sector').value;
+            const environment = document.getElementById('environment').value;
+            const action = document.getElementById('action').value;
+            
+            const proceedBtn = document.getElementById('proceedBtn');
+            proceedBtn.disabled = !(sector && environment && action);
+        }
+
+        // Add event listeners to dropdowns
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropdowns = document.querySelectorAll('.dropdown');
+            dropdowns.forEach(dropdown => {
+                dropdown.addEventListener('change', checkFormCompletion);
+            });
+        });
+
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        function proceedWithAction() {
+            const action = document.getElementById('action').value;
+            currentAction = action;
+            
+            showLoading();
+            
+            fetch('/get_iflows', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ action: action })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    displayResults(data.iflows, action);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                console.error('Error:', error);
+                alert('An error occurred while fetching data');
+            });
+        }
+
+        function displayResults(iflows, action) {
+            const resultsContainer = document.getElementById('resultsContainer');
+            const mainForm = document.getElementById('mainForm');
+            const resultsTitle = document.getElementById('resultsTitle');
+            const tableHeaders = document.getElementById('tableHeaders');
+            const tableBody = document.getElementById('tableBody');
+            const executeBtn = document.getElementById('executeBtn');
+            
+            currentIflows = iflows;
+            
+            // Hide main form and show results
+            mainForm.style.display = 'none';
+            resultsContainer.style.display = 'block';
+            
+            // Set title based on action
+            if (action === 'tenant view') {
+                resultsTitle.textContent = 'Tenant Overview - All iFlows';
+                executeBtn.style.display = 'none';
+            } else if (action === 'start') {
+                resultsTitle.textContent = 'Stopped iFlows - Select to Start';
+                executeBtn.style.display = 'inline-block';
+            } else if (action === 'stop') {
+                resultsTitle.textContent = 'Started iFlows - Select to Stop';
+                executeBtn.style.display = 'inline-block';
+            }
+            
+            // Set table headers
+            if (action === 'tenant view') {
+                tableHeaders.innerHTML = `
+                    <th>Package Name</th>
+                    <th>iFlow Name</th>
+                    <th>Status</th>
+                `;
+            } else {
+                tableHeaders.innerHTML = `
+                    <th>Package Name</th>
+                    <th>iFlow Name</th>
+                    <th>Status</th>
+                    <th>Select</th>
+                `;
+            }
+            
+            // Populate table body
+            tableBody.innerHTML = '';
+            iflows.forEach((iflow, index) => {
+                const row = document.createElement('tr');
+                
+                if (action === 'tenant view') {
+                    row.innerHTML = `
+                        <td>${iflow.package}</td>
+                        <td>${iflow.iflow}</td>
+                        <td><span class="status-badge status-${iflow.status.toLowerCase()}">${iflow.status}</span></td>
+                    `;
+                } else {
+                    row.innerHTML = `
+                        <td>${iflow.package}</td>
+                        <td>${iflow.iflow}</td>
+                        <td><span class="status-badge status-${iflow.status.toLowerCase()}">${iflow.status}</span></td>
+                        <td><input type="checkbox" class="checkbox" data-iflow="${iflow.iflow}"></td>
+                    `;
+                }
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        function executeAction() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            const selectedIflows = Array.from(checkboxes).map(cb => cb.dataset.iflow);
+            
+            if (selectedIflows.length === 0) {
+                alert('Please select at least one iFlow');
+                return;
+            }
+            
+            showLoading();
+            
+            fetch('/execute_action', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    action: currentAction,
+                    selected_iflows: selectedIflows
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showResultsModal(data);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                console.error('Error:', error);
+                alert('An error occurred while executing the action');
+            });
+        }
+
+        function showResultsModal(data) {
+            const modal = document.getElementById('resultsModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+            
+            modalTitle.textContent = `${data.action.charAt(0).toUpperCase() + data.action.slice(1)} Operation Results`;
+            
+            let modalContent = '';
+            
+            if (data.successful.length > 0) {
+                modalContent += `
+                    <div class="success-list">
+                        <h4>Successfully ${data.action === 'start' ? 'Started' : 'Stopped'} (${data.successful.length}):</h4>
+                        <ul>
+                            ${data.successful.map(iflow => `<li>${Array.isArray(iflow) ? iflow[0] : iflow}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            if (data.manual.length > 0) {
+                modalContent += `
+                    <div class="error-list">
+                        <h4>Requires Manual Intervention (${data.manual.length}):</h4>
+                        <ul>
+                            ${data.manual.map(iflow => `<li>${iflow}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            modalBody.innerHTML = modalContent;
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('resultsModal').style.display = 'none';
+        }
+
+        function goBack() {
+            const resultsContainer = document.getElementById('resultsContainer');
+            const mainForm = document.getElementById('mainForm');
+            
+            resultsContainer.style.display = 'none';
+            mainForm.style.display = 'block';
+        }
+
+        // Close modal when clicking outside of it
+        window.onclick = function(event) {
+            const modal = document.getElementById('resultsModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
