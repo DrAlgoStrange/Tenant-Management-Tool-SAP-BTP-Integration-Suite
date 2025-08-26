@@ -299,12 +299,17 @@ This project uses the following third-party libraries:
 ## Screen Shots
 
 - Landing page
+<img width="1360" height="644" alt="image" src="https://github.com/user-attachments/assets/5b289b39-6f28-4935-a50d-876c42487a13" />
 
 - Start page
+<img width="1359" height="636" alt="image" src="https://github.com/user-attachments/assets/4d2421fc-657e-4111-b20f-7401f06f5dfb" />
+<img width="1351" height="633" alt="image" src="https://github.com/user-attachments/assets/e870b905-6d02-4bd6-9343-1410e8a69716" />
 
 - Stop page 
+<img width="1338" height="639" alt="image" src="https://github.com/user-attachments/assets/362db203-d82f-4647-80df-472188d0376d" />
 
 - Tenant Overview page
+<img width="1345" height="637" alt="image" src="https://github.com/user-attachments/assets/32baeed0-14db-4d36-9e33-3221cf34f344" />
 
 
 ## Support
