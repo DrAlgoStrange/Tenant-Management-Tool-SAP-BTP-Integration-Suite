@@ -311,14 +311,6 @@ This project uses the following third-party libraries:
 - Tenant Overview page
 <img width="1345" height="637" alt="image" src="https://github.com/user-attachments/assets/32baeed0-14db-4d36-9e33-3221cf34f344" />
 
-
-## Support
-
-For support and questions:
-- 📧 Email: [your-email@company.com]
-- 💬 Issues: [GitHub Issues](https://github.com/yourusername/sap-cpi-iflow-management/issues)
-- 📖 Documentation: [Wiki](https://github.com/yourusername/sap-cpi-iflow-management/wiki)
-
 ---
 
 **⚠️ Security Note:** Never commit your `cred.json` file to version control. Always use environment variables or secure credential management for production deployments.
